@@ -1,8 +1,8 @@
 # Akeyless Gateway with Modern PAM on one host, for evaluation. Three services:
 # the gateway, the Modern PAM bastion and the remote desktop engine it drives. It is a separate
-# stack from the V1 files in the folder above, because a gateway sends session setup to one
-# bastion address per route, so a gateway serves the V1 bastion or the V2 one and not both.
-# Do not run it beside the V1 stack on the same gateway.
+# stack from the current bastion's files in the folder above, because a gateway sends session setup to one
+# bastion address per route, so a gateway serves the current bastion or Modern PAM and not both.
+# Do not run it beside the current bastion's stack on the same gateway.
 #
 #   docker compose up -d
 #
@@ -25,19 +25,19 @@ services:
       timeout: 5s
       retries: 12
       start_period: 40s
-    networks: [modern-pam]
+    networks: [modern-pam-net]
 
-  modern-pam:
-    image: akeyless/modern-pam:${MODERN_PAM_VERSION:-0.9.1}
-    container_name: modern-pam
+  akeyless-modern-pam:
+    image: akeyless/modern-pam:${MODERN_PAM_VERSION:-0.10.0}
+    container_name: akeyless-modern-pam
     restart: unless-stopped
     env_file:
-      - sra.env
+      - modern-pam.env
     volumes:
       # A stable SSH host key, so clients keep their known_hosts across restarts and upgrades.
-      - ./hostkey:/etc/sra/hostkey:ro
+      - ./hostkey:/etc/modern-pam/hostkey:ro
       # One line per SSH target host key. A target that is not listed is refused.
-      - ./known_hosts:/etc/sra/known_hosts:ro
+      - ./known_hosts:/etc/modern-pam/known_hosts:ro
     ports:
       - "2222:2222"
     read_only: true
@@ -48,13 +48,13 @@ services:
     depends_on:
       akeyless-gateway:
         condition: service_healthy
-      guacd:
+      akeyless-modern-pam-guacd:
         condition: service_started
-    networks: [modern-pam]
+    networks: [modern-pam-net]
 
-  guacd:
+  akeyless-modern-pam-guacd:
     image: guacamole/guacd:1.6.0@sha256:8974eaa9ba32f713daf311e7cc8cd7e4cdfba1edea39eed75524e78ef4b08f4f
-    container_name: modern-pam-guacd
+    container_name: akeyless-modern-pam-guacd
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
@@ -62,7 +62,7 @@ services:
       - ALL
     mem_limit: 1g
     pids_limit: 256
-    networks: [modern-pam]
+    networks: [modern-pam-net]
 
 networks:
-  modern-pam: {}
+  modern-pam-net: {}
