@@ -19,8 +19,9 @@ route, so a gateway serves the current bastion or Modern PAM and not both. Do no
 
 ## Set it up
 
-1. Copy `modern-pam.env.example` to `modern-pam.env`. Edit `gateway.env` and `modern-pam.env` and replace every `XXXXXX`.
-   `ALLOWED_ACCESS_PERMISSIONS` in `gateway.env` has two entries: the gateway's own access id and the Modern PAM (broker) access id.
+1. Copy `gateway.env.example` to `gateway.env` and `modern-pam.env.example` to `modern-pam.env`. Edit both copies and replace every `XXXXXX`.
+   The copies hold your keys and are ignored by git, so keep them out of source control.
+   `ALLOWED_ACCESS_PERMISSIONS` in `gateway.env` (copied from `gateway.env.example`) has two entries: the gateway's own access id and the Modern PAM (broker) access id.
    Put each id in its own entry. The gateway reads the list at start, so restart it after a change.
 2. Create the bastion's host key, once. It must stay the same across restarts. The bastion runs as user and group
    65532 and the file is readable only by its owner and by root on the host, and only through directories that
@@ -30,6 +31,8 @@ route, so a gateway serves the current bastion or Modern PAM and not both. Do no
    range in `/etc/subuid` plus 65531, so use that UID in the `chown`.
    If the bastion log says it cannot read the host key, check the file's owner.
 3. Create `./known_hosts` and put your targets' host keys in it, one line each. A target that is not listed is refused.
+   Before you add a key, compare its fingerprint (`ssh-keygen -lf <file>`) with one you got from a trusted source, such as the
+   target's administrator or the host itself, because a scan can be intercepted and the bastion then trusts what you put here.
    Create the file before the first start (`touch ./known_hosts`), because Docker makes a directory of a missing mount source.
 4. Start it. It runs the pinned `akeyless/modern-pam` 0.10.0 and `akeyless/gateway` 5.8.0 images:
    `docker compose up -d`
