@@ -20,6 +20,8 @@ route, so a gateway serves the current bastion or Modern PAM and not both. Do no
 ## Set it up
 
 1. Copy `modern-pam.env.example` to `modern-pam.env`. Edit `gateway.env` and `modern-pam.env` and replace every `XXXXXX`.
+   `ALLOWED_ACCESS_PERMISSIONS` in `gateway.env` has two entries: the gateway's own access id and the Modern PAM (broker) access id.
+   Put each id in its own entry. The gateway reads the list at start, so restart it after a change.
 2. Create the bastion's host key, once. It must stay the same across restarts. The bastion runs as user and group
    65532 and the file is readable only by its owner and by root on the host, and only through directories that
    allow it, so keep `./hostkey` in a directory only you can enter:
