@@ -2,3 +2,4 @@ gateway.env
 modern-pam.env
 hostkey
 known_hosts
+hostkey.pub
