@@ -38,7 +38,10 @@ login from that list, and it cannot derive one from a pattern.
 
 You also need:
 
-- **The CA public key**: the public half of the signer key behind the issuer that clients pass with `-c`.
+- **The CA public key**, only for CLI connects: without `MODERN_PAM_SSH_CA_PUBLIC_KEY` the bastion serves no CLI
+  connects (SSH, database and Kubernetes through `akeyless connect`), and every Portal browser session works. Set it to
+  your gateway's SSH certificate issuer public key to turn CLI connects on. A later change removes the key entirely: the
+  CLI will send its own key on connect. It is the public half of the signer key behind the issuer that clients pass with `-c`.
   `describe-item` on the issuer shows the signer key's name in `cert_issuer_signer_key_name`, and `get-rsa-public`
   on that key prints its SSH line:
   ```sh
@@ -46,15 +49,15 @@ You also need:
   akeyless get-rsa-public -n <signer key> | awk -F'- SSH: ' '/- SSH:/{print $2}'
   ```
   The bastion accepts several CA keys, for several issuers: one key per line inside the quotes of
-  `MODERN_PAM_SSH_CA_PUBLIC_KEY`, or in a file named by `MODERN_PAM_SSH_CA_PUBLIC_KEY_FILE`. For the file, empty
-  `MODERN_PAM_SSH_CA_PUBLIC_KEY` (a non-empty value wins over the file) and enable the `ssh_ca.pub` mount in
+  `MODERN_PAM_SSH_CA_PUBLIC_KEY`, or in a file named by `MODERN_PAM_SSH_CA_PUBLIC_KEY_FILE`. For the file, leave
+  `MODERN_PAM_SSH_CA_PUBLIC_KEY` empty (a non-empty value wins over the file) and enable the `ssh_ca.pub` mount in
   `docker-compose.yaml`.
 - **The host key of every host on the issuer's host list**: `ssh-keyscan -p <port> <host>`.
 
 ## Prepare each SSH target
 
-Each SSH target's `sshd` must trust the issuer's signer key, and the SSH user must exist there. On each target, as
-root:
+This step is only for CLI connects, which need the CA key above. Each SSH target's `sshd` must trust the issuer's signer
+key, and the SSH user must exist there. On each target, as root:
 
 1. Save the CA public key line from above as `/etc/ssh/akeyless_ca.pub`.
 2. Add `TrustedUserCAKeys /etc/ssh/akeyless_ca.pub` to `/etc/ssh/sshd_config`.

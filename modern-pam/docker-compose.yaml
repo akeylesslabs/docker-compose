@@ -43,7 +43,7 @@ services:
       # One line per SSH target host key. A target that is not listed is refused. The bastion reads it only at
       # start, so restart the bastion after a change.
       - ./known_hosts:/etc/modern-pam/known_hosts:ro
-      # Only for MODERN_PAM_SSH_CA_PUBLIC_KEY_FILE in modern-pam.env, with MODERN_PAM_SSH_CA_PUBLIC_KEY emptied.
+      # Only for MODERN_PAM_SSH_CA_PUBLIC_KEY_FILE in modern-pam.env, with MODERN_PAM_SSH_CA_PUBLIC_KEY left empty.
       # - ./ssh_ca.pub:/etc/modern-pam/ssh_ca.pub:ro
     ports:
       - "2222:2222"
