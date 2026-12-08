@@ -39,9 +39,8 @@ login from that list, and it cannot derive one from a pattern.
 You also need:
 
 - **The CA public key**, only for CLI connects: without `MODERN_PAM_SSH_CA_PUBLIC_KEY` the bastion serves no CLI
-  connects (SSH, database and Kubernetes through `akeyless connect`), and every Portal browser session works. Set it to
-  your gateway's SSH certificate issuer public key to turn CLI connects on. A later change removes the key entirely: the
-  CLI will send its own key on connect. It is the public half of the signer key behind the issuer that clients pass with `-c`.
+  connects (SSH, database and Kubernetes through `akeyless connect`), and every Portal browser session works while `MODERN_PAM_WEB_ADDR` is set. Set it to
+  your gateway's SSH certificate issuer public key to turn CLI connects on. It is the public half of the signer key behind the issuer that clients pass with `-c`.
   `describe-item` on the issuer shows the signer key's name in `cert_issuer_signer_key_name`, and `get-rsa-public`
   on that key prints its SSH line:
   ```sh
