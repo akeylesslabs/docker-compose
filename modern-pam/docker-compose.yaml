@@ -48,6 +48,8 @@ services:
     ports:
       - "2222:2222"
     read_only: true
+    tmpfs:
+      - /tmp:size=8m,noexec,nosuid
     security_opt:
       - no-new-privileges:true
     cap_drop:
