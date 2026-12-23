@@ -34,7 +34,7 @@ services:
     depends_on:
       akeyless-cache:
         condition: service_started
-    image: akeyless/base:latest-akeyless
+    image: akeyless/gateway:latest
     container_name: 'akeyless-gateway'
     restart: always
     ports:
@@ -44,6 +44,11 @@ services:
     env_file:
       - gateway.env
       - cache.env
+    environment:
+      # Download the gateway at start like akeyless/base did, so VERSION in gateway.env keeps pinning.
+      # The image defaults to the development channel, which is not public.
+      BASE_IMAGE_USE_LOCAL_BIN: "false"
+      DEVELOPMENT_OR_RELEASE: "release"
     platform: linux/amd64
     links:
       - "akeyless-cache"
