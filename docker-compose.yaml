@@ -113,7 +113,24 @@ services:
       akeyless-gateway:
         condition: service_healthy
     image: akeyless/zero-trust-bastion:latest
-    privileged: true 
+    # The bastion entrypoint does root-only setup (usermod, /etc/ssh/ca.pub), so it runs as root
+    # with only the capabilities it needs, the same set as the Helm chart. It bind-mounts /dev/pts
+    # per session, which the default AppArmor profile blocks even with SYS_ADMIN.
+    user: "0:0"
+    cap_drop:
+      - ALL
+    cap_add:
+      - SYS_CHROOT
+      - AUDIT_WRITE
+      - SYS_ADMIN
+      - MKNOD
+      - DAC_OVERRIDE
+      - CHOWN
+      - SETUID
+      - SETGID
+      - FOWNER
+    security_opt:
+      - apparmor:unconfined
     container_name: 'akeyless-sra-ssh'
     restart: always
     ports:
